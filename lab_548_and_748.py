@@ -82,6 +82,19 @@ def process_text_file(input_filename, output_filename, word_to_replace, replacem
             ending_match = re.search(r'[.!?]+$', raw_st)
             ending = ending_match.group(0) if ending_match else ""
             clean_text = re.sub(r'[.!?]+$', '', raw_st)
+            try:
+                sentence = Sentence(clean_text)
+                for i in range(len(sentence)):
+                    if sentence[i] == word_to_replace:
+                        sentence[i] = replacement_word
+                if word_to_delete in sentence:
+                    sentence = sentence - word_to_delete
+                total_words_count += len(sentence)
+                processed_sentences.append(sentence.to_plain_string() + ending)
+                print(sentence)
+            except SentenceError as e:
+                print(f"Помилка при обробці конкретного речення: {e}")
+                processed_sentences.append(raw_st)
 
             sentence = Sentence(clean_text)
             for i in range(len(sentence)):
@@ -104,6 +117,18 @@ def process_text_file(input_filename, output_filename, word_to_replace, replacem
         print(f"Помилка: Файл {input_filename} не знайдено. Будь ласка, створіть його.")
 
 if __name__ == "__main__":
+    print("=== Демонстрація перехоплення власних виключень ===")
+    test_sentence = Sentence("Програмування це весело")
+    try:
+            print("Спроба передати число замість рядка в __setitem__:")
+            test_sentence[1] = 125
+    except SentenceError as error:
+            print(f"Перехоплено виключення: {error}")
+    try:
+            print("\nСпроба відняти дробове число списку від об'єкта Sentence:")
+            result = test_sentence - 3.14
+    except SentenceError as error:
+            print(f"Перехоплено виключення: {error}")
     input_file = "input_text.txt"
     output_file = "output_text.txt"
 
